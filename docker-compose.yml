@@ -13,7 +13,24 @@ services:
       - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./seeder.sql:/docker-entrypoint-initdb.d/02-seeder.sql:ro
 
-  lang:
+  objective-c:
+    image: ubuntu:24.04
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: >
+      bash -c "apt-get update -qq &&
+               apt-get install -y -qq gobjc gnustep-devel gnustep-make make &&
+               . /usr/share/GNUstep/Makefiles/GNUstep.sh &&
+               gcc -o legacy legacy.m \$(gnustep-config --objc-flags) \$(gnustep-config --base-libs) -lobjc &&
+               ./legacy"
+    environment:
+      PGHOST: db
+      PGDATABASE: legacy_payments
+      PGUSER: legacy_user
+      PGPASSWORD: legacy_password
+    depends_on:
+      - db
 
 volumes:
   postgres_data:
